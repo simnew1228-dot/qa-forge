@@ -75,6 +75,21 @@
     $('#versions-list').innerHTML = `<div class="empty-v"><div class="ic g-pink"><svg><use href="#i-gift"/></svg></div><h3>${esc(msg)}</h3><p>See all builds on the <a href="${RELEASES}" target="_blank" rel="noopener">GitHub releases page</a>.</p></div>`;
   }
 
+  /** Several releases can share one tag (e.g. a publishing race): show them as one version. */
+  function mergeSameTag(list) {
+    const byTag = new Map();
+    for (const r of list) {
+      const prev = byTag.get(r.tag_name);
+      if (!prev) { byTag.set(r.tag_name, { ...r, assets: [...(r.assets || [])] }); continue; }
+      const base = installer(prev) || !installer(r) ? prev : { ...r, assets: [...(r.assets || [])] };
+      const other = base === prev ? r : prev;
+      base.assets = base.assets.concat((other.assets || []).filter((a) => !base.assets.some((b) => b.name === a.name)));
+      if (!base.body && other.body) base.body = other.body;
+      byTag.set(r.tag_name, base);
+    }
+    return [...byTag.values()];
+  }
+
   async function load() {
     try {
       const cached = sessionStorage.getItem('qaf-releases');
@@ -86,6 +101,7 @@
         list = (await res.json()).filter((r) => !r.draft);
         sessionStorage.setItem('qaf-releases', JSON.stringify(list));
       }
+      list = mergeSameTag(list);
       if (!list.length) return renderEmpty('The first version is coming soon!');
       const stable = list.find((r) => !r.prerelease) || list[0];
       renderLatest(stable);
