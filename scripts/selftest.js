@@ -23,6 +23,22 @@ const content = require('../content');
 const arg = (name) => { const a = process.argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.split('=')[1].split(',') : null; };
 const only = arg('only');
 const skip = arg('skip') || [];
+/**
+ * On GitHub Actions, failures are also published as annotations and a job
+ * summary, which (unlike raw logs) can be read without signing in.
+ */
+function reportToGitHub(title, lines) {
+  if (!process.env.GITHUB_ACTIONS) return;
+  const enc = (x) => String(x).replace(/%/g, '%25').replace(/\r/g, '').replace(/\n/g, '%0A');
+  // One combined annotation (GitHub keeps at most 10 per step), then the first few individually.
+  const prop = (x) => enc(x).replace(/:/g, "%3A").replace(/,/g, "%2C");
+  console.log(`::error title=${prop(title)}::${enc(lines.join('\n').slice(0, 60000))}`);
+  lines.slice(0, 8).forEach((l) => console.log(`::error title=selftest::${enc(l.slice(0, 4000))}`));
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## ${title}\n\n\`\`\`\n${lines.join('\n')}\n\`\`\`\n`);
+  }
+}
+
 const quiet = { info() {}, warn: console.warn, error: console.error, debug() {} };
 setLogger(process.argv.includes('--verbose') ? console : quiet);
 
@@ -45,7 +61,8 @@ async function main() {
   // there we point the SQL track at the runner's pre-installed server instead.
   if (process.env.QAF_PG_URL && needs('sql')) stores.saveConfig({ postgres: { mode: 'external', externalUrl: process.env.QAF_PG_URL } });
   await services.startAll();
-  for (const s of services.list()) console.log(`  ${s.state === 'ready' ? '✓' : '·'} ${s.label}: ${s.state} ${s.detail || ''}`);
+  const serviceLines = services.list().map((s) => `${s.state === 'ready' ? '✓' : '·'} ${s.label}: ${s.state} ${s.detail || ''}`);
+  serviceLines.forEach((l) => console.log(`  ${l}`));
   const pyReady = services.status.python.state === 'ready';
 
   const failures = [];
@@ -88,7 +105,15 @@ async function main() {
   await services.stopAll();
   rmrf(dataRoot);
   console.log(`\n${passed} passed, ${failures.length} failed, ${skipped} skipped.`);
-  if (failures.length) { console.error(`\nFailures:\n  ${failures.join('\n  ')}`); process.exit(1); }
+  if (failures.length) {
+    console.error(`\nFailures:\n  ${failures.join('\n  ')}`);
+    reportToGitHub(`Self test: ${failures.length} failed, ${passed} passed`, [...failures, '', 'Services:', ...serviceLines]);
+    process.exit(1);
+  }
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+main().catch((err) => {
+  console.error(err);
+  reportToGitHub('Self test crashed', [String((err && err.stack) || err)]);
+  process.exit(1);
+});
