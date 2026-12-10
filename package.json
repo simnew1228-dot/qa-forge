@@ -1,0 +1,96 @@
+{
+  "name": "qa-forge",
+  "productName": "QA Forge",
+  "version": "1.0.0",
+  "description": "Desktop learning tool that takes beginners to job-ready QA engineers: roadmap, hands-on tracks (Python, JavaScript, TypeScript, SQL, MongoDB, Playwright).",
+  "main": "main/main.js",
+  "author": "simnew1228-dot",
+  "license": "MIT",
+  "homepage": "https://simnew1228-dot.github.io/qa-forge/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/simnew1228-dot/qa-forge.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "fetch:mongod": "node scripts/fetch-mongod.js",
+    "check": "node scripts/check-content.js",
+    "selftest": "node scripts/selftest.js",
+    "dist": "npm run fetch:mongod && electron-builder --win --x64 --publish never",
+    "release": "npm run fetch:mongod && electron-builder --win --x64 --publish always"
+  },
+  "dependencies": {
+    "codemirror": "5.65.21",
+    "electron-log": "^5.4.4",
+    "electron-updater": "^6.8.11",
+    "embedded-postgres": "17.12.0-beta.19",
+    "mongodb": "^6.20.0",
+    "mongodb-memory-server-core": "^12.0.0",
+    "pg": "^8.23.1",
+    "playwright": "^1.65.2",
+    "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "electron": "43.9.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.simnew1228dot.qaforge",
+    "productName": "QA Forge",
+    "copyright": "MIT License",
+    "asar": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "**/*",
+      "!dist/**",
+      "!vendor/**",
+      "!docs/**",
+      "!scripts/**",
+      "!.github/**",
+      "!**/*.md",
+      "!build/**"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/mongodb",
+        "to": "mongodb",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "QA Forge",
+      "artifactName": "QA-Forge-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "simnew1228-dot",
+        "repo": "qa-forge",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'">
+  <title>QA Forge</title>
+  <link rel="stylesheet" href="../node_modules/codemirror/lib/codemirror.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <a class="brand" href="#/">
+      <span id="brand-mark"></span>
+      <span class="brand-text">QA <b>Forge</b></span>
+    </a>
+    <nav class="main-nav" id="main-nav">
+      <a href="#/" data-nav="dashboard"><span data-icon="layout-dashboard"></span>Dashboard</a>
+      <a href="#/roadmap" data-nav="roadmap"><span data-icon="map"></span>Roadmap</a>
+      <a href="#/tracks" data-nav="tracks"><span data-icon="library"></span>Tracks</a>
+      <a href="#/playground" data-nav="playground"><span data-icon="flask-conical"></span>Playground</a>
+    </nav>
+    <div class="header-right">
+      <a class="env-pill" href="#/settings" id="env-pill" title="Environment status"></a>
+      <a class="update-pill" href="#/settings" id="update-pill" hidden></a>
+      <a class="icon-btn" href="#/settings" data-nav="settings" title="Settings"><span data-icon="settings"></span></a>
+    </div>
+  </header>
+
+  <main id="view" class="view"></main>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="../node_modules/codemirror/lib/codemirror.js"></script>
+  <script src="../node_modules/codemirror/mode/python/python.js"></script>
+  <script src="../node_modules/codemirror/mode/javascript/javascript.js"></script>
+  <script src="../node_modules/codemirror/mode/sql/sql.js"></script>
+  <script src="../node_modules/codemirror/addon/edit/matchbrackets.js"></script>
+  <script src="../node_modules/codemirror/addon/edit/closebrackets.js"></script>
+  <script src="../node_modules/codemirror/addon/selection/active-line.js"></script>
+  <script src="../node_modules/codemirror/addon/comment/comment.js"></script>
+  <script src="../node_modules/codemirror/addon/runmode/runmode.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/views/dashboard.js"></script>
+  <script src="js/views/roadmap.js"></script>
+  <script src="js/views/tracks.js"></script>
+  <script src="js/views/exercise.js"></script>
+  <script src="js/views/playground.js"></script>
+  <script src="js/views/settings.js"></script>
+  <script src="js/views/setup.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+# On every push / pull request: validate content, run every reference
+# solution against the real services, and make sure the installer builds.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags-ignore: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          npm install --no-audit --no-fund
+          python -m pip install --upgrade playwright
+
+      - name: Validate learning content
+        run: npm run check
+
+      - name: Download bundled MongoDB
+        run: npm run fetch:mongod
+
+      - name: Start the runner's PostgreSQL
+        shell: pwsh
+        run: |
+          Get-Service postgresql* | Set-Service -StartupType Manual
+          Get-Service postgresql* | Start-Service
+          & "$env:PGBIN\pg_isready.exe" -h localhost -p 5432
+
+      - name: Self test (all reference solutions)
+        run: npm run selftest
+        env:
+          QAF_PG_URL: postgresql://postgres:root@localhost:5432/postgres
+
+      - name: Build installer (not published)
+        run: npx electron-builder --win --x64 --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-preview
+          path: dist/*.exe
+          retention-days: 7

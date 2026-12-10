@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QA Forge · Become a QA engineer, one passing test at a time</title>
+  <meta name="description" content="Free Windows desktop app to learn software testing: roadmap, Python, JavaScript, TypeScript, SQL, MongoDB and Playwright exercises that run on your PC.">
+  <meta property="og:title" content="QA Forge">
+  <meta property="og:description" content="Learn QA from zero: roadmap + hands-on exercises, all offline on your PC.">
+  <meta property="og:image" content="icon.png">
+  <link rel="icon" href="icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!--ICON_SPRITE--><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol><symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /> <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /> <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /> <path d="M4 22h16" /> <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /> <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></symbol><symbol id="i-bug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v-9" /> <path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z" /> <path d="M14.12 3.88 16 2" /> <path d="M21 21a4 4 0 0 0-3.81-4" /> <path d="M21 5a4 4 0 0 1-3.55 3.97" /> <path d="M22 13h-4" /> <path d="M3 21a4 4 0 0 1 3.81-4" /> <path d="M3 5a4 4 0 0 0 3.55 3.97" /> <path d="M6 13H2" /> <path d="m8 2 1.88 1.88" /> <path d="M9 7.13V6a3 3 0 1 1 6 0v1.13" /></symbol><symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></symbol><symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /></symbol><symbol id="i-test-tube-diagonal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7 6.82 21.18a2.83 2.83 0 0 1-3.99-.01a2.83 2.83 0 0 1 0-4L17 3" /> <path d="m16 2 6 6" /> <path d="M12 16H4" /></symbol><symbol id="i-dna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 16 1.5 1.5" /> <path d="m14 8-1.5-1.5" /> <path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993" /> <path d="m16.5 10.5 1 1" /> <path d="m17 6-2.891-2.891" /> <path d="M2 15c6.667-6 13.333 0 20-6" /> <path d="m20 9 .891.891" /> <path d="M3.109 14.109 4 15" /> <path d="m6.5 12.5 1 1" /> <path d="m7 18 2.891 2.891" /> <path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993" /></symbol><symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 5v14a9 3 0 0 0 18 0V5" /> <path d="M3 12a9 3 0 0 0 18 0" /></symbol><symbol id="i-drama" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11h.01" /> <path d="M14 6h.01" /> <path d="M18 6h.01" /> <path d="M6.5 13.1h.01" /> <path d="M22 5c0 9-4 12-6 12s-6-3-6-12c0-2 2-3 6-3s6 1 6 3" /> <path d="M17.4 9.9c-.8.8-2 .8-2.8 0" /> <path d="M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1 1.9-4.7" /> <path d="M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol><symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /></symbol><symbol id="i-hard-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /> <line x1="6" x2="6.01" y1="16" y2="16" /> <line x1="10" x2="10.01" y1="16" y2="16" /></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol><symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1" /> <path d="M12 8v13" /> <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /> <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" /></symbol><symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6" /> <path d="m8 6-6 6 6 6" /></symbol><symbol id="i-shield-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol><symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /> <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" /> <path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" /> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" /></symbol><symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></symbol></svg><!--/ICON_SPRITE-->
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <header class="nav">
+    <a class="brand" href="#top"><img src="icon.png" alt="" width="34" height="34"><span>QA <b>Forge</b></span></a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#tracks">Tracks</a>
+      <a href="#versions">Versions</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-pink small" href="#download">Download</a>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="pill"><svg class="i c-pink"><use href="#i-sparkles"/></svg> Free &amp; offline · Windows 10/11</span>
+        <h1>Become a <span class="script">QA engineer</span><br>one passing test at a time</h1>
+        <p class="lead">A cosy little desktop app with a step-by-step roadmap and hands-on exercises in Python, JavaScript, TypeScript, SQL, MongoDB and Playwright. Everything runs right on your PC, so no accounts and no cloud.</p>
+        <div class="hero-cta" id="download">
+          <div class="dl-card" id="dl-card">
+            <div class="dl-top">
+              <img src="icon.png" alt="" width="52" height="52">
+              <div>
+                <div class="dl-name">QA Forge for Windows</div>
+                <div class="dl-meta" id="dl-meta"><span class="shimmer">Checking the latest version…</span></div>
+              </div>
+            </div>
+            <a class="btn btn-pink big" id="dl-btn" href="https://github.com/simnew1228-dot/qa-forge/releases/latest">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              <span id="dl-label">Download</span>
+            </a>
+            <div class="dl-foot"><span>64-bit installer</span><span>·</span><a href="#versions">All versions</a><span>·</span><a href="#install">How to install</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="window">
+          <div class="win-bar"><i></i><i></i><i></i><span>QA Forge</span></div>
+          <div class="win-body">
+            <div class="mock-side">
+              <div class="mock-node y">1 · Testing basics</div>
+              <div class="mock-line"></div>
+              <div class="mock-node y done">2 · Test design</div>
+              <div class="mock-line"></div>
+              <div class="mock-node y now">3 · SQL</div>
+              <div class="mock-sub">JOINs</div><div class="mock-sub">GROUP BY</div>
+            </div>
+            <div class="mock-editor">
+              <div class="code"><span class="k">def</span> <span class="f">test_free_shipping</span>():<br>&nbsp;&nbsp;<span class="k">assert</span> shipping(<span class="n">50</span>) == <span class="n">0</span><br><br><span class="k">def</span> <span class="f">test_below_limit</span>():<br>&nbsp;&nbsp;<span class="k">assert</span> shipping(<span class="n">49.99</span>) == <span class="n">4.99</span></div>
+              <div class="mock-result"><svg class="i c-gold"><use href="#i-trophy"/></svg> All tests passed · 5/5 bugs caught</div>
+            </div>
+          </div>
+        </div>
+        <div class="sticker s1"><span class="dot-ic g-rose"><svg class="i "><use href="#i-bug"/></svg></span> bugs found: 42</div>
+        <div class="sticker s2"><span class="dot-ic g-peach"><svg class="i "><use href="#i-flame"/></svg></span> streak 7 days</div>
+      </div>
+    </section>
+
+    <!-- FEATURES (bento) -->
+    <section class="section" id="features">
+      <h2 class="title">Everything you need to <span class="hl">get hired</span></h2>
+      <p class="subtitle">Learn the theory, practise with real tools, and see your progress grow.</p>
+      <div class="bento">
+        <article class="tile t-big pinkish">
+          <div class="ic g-pink big-ic"><svg><use href="#i-map"/></svg></div>
+          <h3>A roadmap that tells you what's next</h3>
+          <p>From "what is testing?" to CI/CD and job interviews. 14 big topics and 40+ subtopics, each with notes, free resources and practice exercises. Mark topics done and watch your path light up.</p>
+        </article>
+        <article class="tile lilac"><div class="ic g-lilac"><svg><use href="#i-test-tube-diagonal"/></svg></div><h3>Real tests, real feedback</h3><p>Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> and your code is checked by real test runners, in seconds.</p></article>
+        <article class="tile peach"><div class="ic g-peach"><svg><use href="#i-dna"/></svg></div><h3>Mutation-graded tests</h3><p>When you write tests, we sneak bugs into the code. Your tests have to catch every one.</p></article>
+        <article class="tile mint"><div class="ic g-mint"><svg><use href="#i-database"/></svg></div><h3>Built-in databases</h3><p>Real PostgreSQL and MongoDB, set up for you with a QA-themed sample dataset. No installs.</p></article>
+        <article class="tile sky"><div class="ic g-sky"><svg><use href="#i-drama"/></svg></div><h3>Playwright automation</h3><p>Automate a cute demo shop in JS, TS or Python, then find the hidden bugs in its "mystery" versions.</p></article>
+        <article class="tile t-wide butter"><div class="ic g-butter"><svg><use href="#i-refresh-cw"/></svg></div><h3>Updates with one click</h3><p>Settings → <b>Check for updates</b>. The app downloads the new version and restarts itself, and your progress stays safe. No uninstalling or re-downloading.</p></article>
+      </div>
+    </section>
+
+    <!-- TRACKS -->
+    <section class="section" id="tracks">
+      <h2 class="title">Six tracks, <span class="hl">one</span> journey</h2>
+      <div class="tracks">
+        <div class="track"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/python/python-original.svg" alt=""><b>Python</b><span>pytest-style testing</span></div>
+        <div class="track"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/javascript/javascript-original.svg" alt=""><b>JavaScript</b><span>Jest-style &amp; async</span></div>
+        <div class="track"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/typescript/typescript-original.svg" alt=""><b>TypeScript</b><span>Typed test code</span></div>
+        <div class="track"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/postgresql/postgresql-original.svg" alt=""><b>SQL</b><span>PostgreSQL 17</span></div>
+        <div class="track"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/mongodb/mongodb-original.svg" alt=""><b>MongoDB</b><span>NoSQL queries</span></div>
+        <div class="track"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/playwright/playwright-original.svg" alt=""><b>Playwright</b><span>UI &amp; API automation</span></div>
+      </div>
+    </section>
+
+    <!-- INSTALL -->
+    <section class="section" id="install">
+      <h2 class="title">Install in <span class="hl">3 tiny steps</span></h2>
+      <ol class="steps">
+        <li><span class="num">1</span><h3>Download</h3><p>Grab <code>QA-Forge-Setup.exe</code> above. You can also share the file with friends, e.g. on Telegram.</p></li>
+        <li><span class="num">2</span><h3>Run the installer</h3><p>If Windows shows <i>"Windows protected your PC"</i>, click <b>More info → Run anyway</b>. The app is safe, just not code-signed yet.</p></li>
+        <li><span class="num">3</span><h3>Follow the setup wizard</h3><p>It prepares the databases and browser for you. Every step can be retried or skipped, and the app never crashes if something isn't ready.</p></li>
+      </ol>
+    </section>
+
+    <!-- VERSIONS -->
+    <section class="section" id="versions">
+      <h2 class="title">Versions &amp; <span class="hl">release notes</span></h2>
+      <p class="subtitle">Always pick the newest one. Installed apps update themselves from here.</p>
+      <div class="versions" id="versions-list">
+        <div class="v-skel"></div><div class="v-skel"></div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <h2 class="title">Questions, <span class="hl">answered</span></h2>
+      <div class="faq">
+        <details><summary>Is it really free?</summary><p>Yes! QA Forge is free and open source (MIT). No accounts, no ads, no tracking.</p></details>
+        <details><summary>Do I need to know programming?</summary><p>No. The Python and JavaScript tracks start from the very first line of code, and the roadmap explains testing concepts in plain words.</p></details>
+        <details><summary>What do I need on my PC?</summary><p>Windows 10 or 11 (64-bit) and about 600&nbsp;MB of free space. Microsoft Edge (already on Windows) runs the Playwright exercises. Python is only needed for the Python track, and the wizard can install it for you.</p></details>
+        <details><summary>How do updates work?</summary><p>Open <b>Settings</b> in the app, click <b>Check for updates</b>, then <b>Download</b> and <b>Restart &amp; install</b>. Your progress, code and databases are kept.</p></details>
+        <details><summary>Windows says the app is unrecognised. Is that okay?</summary><p>That message appears for apps that aren't code-signed (signing certificates are expensive). Click <b>More info → Run anyway</b>. The full source code is public on GitHub.</p></details>
+        <details><summary>Where is my data stored?</summary><p>In <code>%APPDATA%\QA Forge</code> on your own PC. Nothing is uploaded anywhere.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div><img src="icon.png" alt="" width="26" height="26"> <b>QA Forge</b> · made with <svg class="i c-pink fill"><use href="#i-heart"/></svg> for future testers</div>
+    <div class="links"><a href="https://github.com/simnew1228-dot/qa-forge">GitHub</a><a href="https://github.com/simnew1228-dot/qa-forge/releases">Releases</a><a href="https://github.com/simnew1228-dot/qa-forge/issues">Report a bug</a></div>
+    <small>Roadmap style inspired by roadmap.sh, tracks inspired by Exercism. Icons: Devicon (MIT), Lucide (ISC).</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
