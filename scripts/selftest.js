@@ -59,6 +59,8 @@ async function main() {
   if (!needs('mongodb')) stores.saveConfig({ mongo: { mode: 'skip' } });
   // CI runners are elevated, and PostgreSQL refuses to run as an administrator:
   // there we point the SQL track at the runner's pre-installed server instead.
+  // Use the exact interpreter CI installed Playwright into (runners have several Pythons).
+  if (process.env.QAF_PYTHON) stores.saveConfig({ python: { path: process.env.QAF_PYTHON } });
   if (process.env.QAF_PG_URL && needs('sql')) stores.saveConfig({ postgres: { mode: 'external', externalUrl: process.env.QAF_PG_URL } });
   await services.startAll();
   const serviceLines = services.list().map((s) => `${s.state === 'ready' ? '✓' : '·'} ${s.label}: ${s.state} ${s.detail || ''}`);

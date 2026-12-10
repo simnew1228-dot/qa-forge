@@ -21,6 +21,7 @@ jobs:
           node-version: 22
 
       - uses: actions/setup-python@v6
+        id: setup-py
         with:
           python-version: '3.12'
 
@@ -46,6 +47,7 @@ jobs:
         run: npm run selftest
         env:
           QAF_PG_URL: postgresql://postgres:root@localhost:5432/postgres
+          QAF_PYTHON: ${{ steps.setup-py.outputs.python-path }}
 
       - name: Build installer (not published)
         run: npx electron-builder --win --x64 --publish never

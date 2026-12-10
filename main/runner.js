@@ -170,6 +170,17 @@ class Runner {
     if (!channel) {
       return { status: 'error', headline: 'No browser available', needsSetup: 'browser', phases: [], fatal: 'Install Microsoft Edge or Google Chrome, or download Chromium in Settings → Environment.' };
     }
+    if (lang === 'python') {
+      let py = this.python.info || await this.python.detect();
+      // Re-check once: the learner may have installed it since the last detection.
+      if (py && !py.playwright) py = await this.python.detect();
+      if (py && !py.playwright) {
+        return {
+          status: 'error', headline: 'Python Playwright is not installed', needsSetup: 'Python Playwright', phases: [],
+          fatal: `Python Playwright exercises need the "playwright" package for ${py.version ? `Python ${py.version}` : "your Python"}. Open Settings → Environment and click "Install Python Playwright" (it runs: pip install playwright), then run your tests again.`,
+        };
+      }
+    }
     const b = this.getConfig().browser || {};
     const base = await this.harness(lang, { [F.spec]: code }, F.spec, { pw: true, url, variant: 'ok', channel, headed: b.headed, slowMo: b.slowMo });
     const phases = [{ title: 'Your tests on the correct shop', status: phaseStatus(base), tests: base.tests, compileErrors: base.compileErrors, fatal: base.fatal }];
