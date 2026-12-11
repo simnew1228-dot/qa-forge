@@ -129,6 +129,8 @@
               </select></label>
           </div>
           <label class="switch"><input type="checkbox" id="headed" ${c.browser.headed ? 'checked' : ''}><span></span> Show the browser while Playwright tests run (slow motion)</label>
+          <label class="switch"><input type="checkbox" id="unlock-all" ${(c.ui || {}).unlockAll ? 'checked' : ''}><span></span> Unlock all exercises (skip the step-by-step order, for experienced learners)</label>
+          <p class="muted small">Languages you are learning</p>
           <div class="lang-picks">${['python', 'javascript', 'typescript'].map((l) => `<label class="lang-pick"><input type="checkbox" value="${l}" ${c.languages.includes(l) ? 'checked' : ''}>${logo(l, 22)} ${l[0].toUpperCase() + l.slice(1)}</label>`).join('')}</div>
         </section>
 
@@ -198,6 +200,7 @@
           if (await confirmDialog('Download Chromium?', 'Playwright Chromium (~150 MB) will be downloaded from Microsoft\'s CDN.', 'Download')) App.api('setup:run', { step: 'browser', options: { download: true } });
         }
       });
+      $('#unlock-all', el).addEventListener('change', async (e) => { App.config = await App.api('settings:set', { ui: { unlockAll: e.target.checked } }); toast(e.target.checked ? 'All exercises are unlocked' : 'Exercises unlock one by one again', 'success'); });
       $('#headed', el).addEventListener('change', async (e) => { App.config = await App.api('settings:set', { browser: { headed: e.target.checked } }); });
       $$('.lang-pick input', el).forEach((cb) => cb.addEventListener('change', async () => {
         const langs = $$('.lang-pick input', el).filter((x) => x.checked).map((x) => x.value);

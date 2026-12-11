@@ -5,7 +5,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 const INVOKE = new Set([
   'app:info', 'app:relaunch', 'settings:get', 'settings:set',
   'services:status', 'services:action', 'setup:run', 'setup:finish',
-  'content:roadmap', 'content:tracks', 'content:track', 'content:exercise',
+  'content:roadmap', 'content:tracks', 'content:track', 'content:exercise', 'content:projects', 'content:project',
   'progress:get', 'progress:roadmap', 'progress:saveCode', 'progress:join', 'progress:reset',
   'run:exercise', 'sql:query', 'sql:schema', 'mongo:run', 'mongo:collections', 'demo:info',
   'updater:status', 'updater:check', 'updater:download', 'updater:install',

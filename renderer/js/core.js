@@ -27,20 +27,41 @@
   };
   /** Colorful icon tile (Lucide icon on a gradient), used for section headings. */
   window.badge = (name, tone = 'purple', size = 18) => `<span class="cbadge t-${tone}">${icon(name, size)}</span>`;
-  window.logo = (key, size = 40) => `<span class="logo" style="width:${size}px;height:${size}px">${(window.LOGOS || {})[key] || icon('code', size)}</span>`;
+  // Tracks without a technology logo use "icon:<lucide name>" on a colourful tile.
+  const ICON_LOGO = {
+    'clipboard-check': 'linear-gradient(135deg,#FF8FB1,#E8457C)', globe: 'linear-gradient(135deg,#7DD3FC,#0EA5E9)',
+    'shopping-bag': 'linear-gradient(135deg,#A99BFF,#604FCD)', smartphone: 'linear-gradient(135deg,#6EE7B7,#2E8C70)',
+    landmark: 'linear-gradient(135deg,#FDA4C4,#E8457C)', 'file-text': 'linear-gradient(135deg,#C4B5FD,#7C3AED)', calendar: 'linear-gradient(135deg,#FCD34D,#F59E0B)', database: 'linear-gradient(135deg,#7DD3FC,#0284C7)',
+  };
+  window.logo = (key, size = 40) => {
+    if (String(key).startsWith('icon:')) {
+      const name = key.slice(5);
+      return `<span class="logo logo-ic" style="width:${size}px;height:${size}px;border-radius:${Math.round(size * 0.26)}px;background:${ICON_LOGO[name] || 'linear-gradient(135deg,#8B7CF6,#604FCD)'}">${icon(name, Math.round(size * 0.56))}</span>`;
+    }
+    return `<span class="logo" style="width:${size}px;height:${size}px">${(window.LOGOS || {})[key] || icon('code', size)}</span>`;
+  };
 
-  window.brandMark = (size = 34) => `
+  // Each mark needs its own gradient id: a gradient defined inside a hidden <svg>
+  // (e.g. the nav bar while the setup wizard is open) does not paint elsewhere.
+  let brandSeq = 0;
+  window.brandMark = (size = 34) => { const gid = `bm${++brandSeq}`; return `
     <svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">
-      <defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7B6CF0"/><stop offset="1" stop-color="#4A3AB5"/></linearGradient></defs>
-      <path d="M24 2 43 13v22L24 46 5 35V13z" fill="url(#bm)"/>
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7B6CF0"/><stop offset="1" stop-color="#4A3AB5"/></linearGradient></defs>
+      <path d="M24 2 43 13v22L24 46 5 35V13z" fill="url(#${gid})"/>
       <path d="M16 24.5l5.5 5.5L33 18.5" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>`;
+    </svg>`; };
 
-  const DIFF = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+  // Exercise levels. The content keeps easy/medium/hard; learners see these names.
+  window.LEVELS = [
+    { id: 'easy', name: 'Beginner', icon: 'sprout', tone: 'green', text: 'First steps: one small idea at a time.' },
+    { id: 'medium', name: 'Intermediate', icon: 'flame', tone: 'orange', text: 'Everyday QA work: real data, real bugs.' },
+    { id: 'hard', name: 'Advanced', icon: 'trophy', tone: 'pink', text: 'Think like a senior QA engineer.' },
+  ];
+  const DIFF = Object.fromEntries(LEVELS.map((l) => [l.id, l.name]));
   window.diffChip = (d) => `<span class="chip diff-${d}">${DIFF[d] || d}</span>`;
   const KIND = {
     implement: ['Learn', 'book-open'], 'write-tests': ['Write tests', 'bug'], playwright: ['Automation', 'mouse-pointer-click'],
-    sql: ['Query', 'database'], mongo: ['Query', 'leaf'],
+    sql: ['Query', 'database'], mongo: ['Query', 'leaf'], quiz: ['Scenarios', 'circle-help'],
   };
   window.kindChip = (k) => { const [label, ic] = KIND[k] || [k, 'code']; return `<span class="chip kind">${icon(ic, 13)} ${label}</span>`; };
 
@@ -220,6 +241,28 @@
   App.exState = (track, ex) => {
     const p = App.progress && App.progress.exercises[`${track}/${ex}`];
     return p ? p.status : 'available';
+  };
+  /**
+   * Exercises unlock one by one: an exercise opens when every exercise before it
+   * in the track is completed (unless "Unlock all exercises" is on in Settings).
+   * `list` is the ordered exercise list from content:track.
+   */
+  App.lockInfo = (track, list, exId) => {
+    const i = list.findIndex((e) => e.id === exId);
+    if (i <= 0 || (App.config.ui || {}).unlockAll || App.exState(track, exId) === 'completed') return { locked: false };
+    const blocker = list.slice(0, i).find((e) => App.exState(track, e.id) !== 'completed');
+    return blocker ? { locked: true, blocker } : { locked: false };
+  };
+  /** The lesson a learner should do next in a track: the first one not completed yet. */
+  App.nextExercise = (track, list) => list.find((e) => App.exState(track, e.id) !== 'completed') || list[list.length - 1];
+  /** Where "Start learning" goes: the next lesson of the learner's first language track. */
+  App.firstLessonHash = async () => {
+    const track = (App.config.languages || [])[0] || 'python';
+    try {
+      const t = await App.api('content:track', track);
+      if (!App.progress.joined.includes(track)) App.progress = await App.api('progress:join', track);
+      return `#/tracks/${track}/exercises/${App.nextExercise(track, t.exercises).id}`;
+    } catch { return '#/tracks'; }
   };
   App.trackProgress = (track) => {
     const t = App.tracks.find((x) => x.id === track);

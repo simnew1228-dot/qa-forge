@@ -228,7 +228,8 @@ class PostgresService {
       await client.query('SET LOCAL statement_timeout = 8000');
       await client.query(`CREATE SCHEMA ${schema}`);
       await client.query(`SET LOCAL search_path TO ${schema}`);
-      await client.query(seed.sql);
+      // Project exercises bring their own dataset (ex.seedSql); tracks use the QA shop data.
+      await client.query(ex.seedSql || seed.sql);
       if (ex.setup) await client.query(ex.setup);
       await client.query('SAVEPOINT learner');
       let res;

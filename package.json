@@ -1,7 +1,7 @@
 {
   "name": "qa-forge",
   "productName": "QA Forge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Desktop learning tool that takes beginners to job-ready QA engineers: roadmap, hands-on tracks (Python, JavaScript, TypeScript, SQL, MongoDB, Playwright).",
   "main": "main/main.js",
   "author": "simnew1228-dot",
@@ -59,6 +59,13 @@
         "to": "mongodb",
         "filter": [
           "**/*"
+        ]
+      },
+      {
+        "from": "node_modules/typescript/lib",
+        "to": "typescript-lib",
+        "filter": [
+          "lib*.d.ts"
         ]
       }
     ],

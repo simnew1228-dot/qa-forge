@@ -18,7 +18,7 @@
   function renderCart() {
     var cart = getCart();
     var count = cart.reduce(function (n, i) { return n + i.qty; }, 0);
-    $all('[data-testid="cart-count"]').forEach(function (el) { el.textContent = String(count); });
+    $all('[data-testid="cart-count"]').forEach(function (el) { el.textContent = bug('badge-bug') ? '0' : String(count); });
     $all('[data-testid="cart-items"]').forEach(function (ul) {
       ul.innerHTML = '';
       if (!cart.length) { ul.innerHTML = '<li class="muted">Your cart is empty</li>'; }
@@ -46,29 +46,33 @@
       document.title = 'QA Swg Shop';
       $('#title').textContent = 'QA Swg Shop';
     }
+    if (bug('tagline-bug')) $('[data-testid="tagline"]').textContent = 'Merch for people who never break anything.';
     var products = [];
     var list = $('[data-testid="product-list"]');
     var input = $('[data-testid="search"]');
     var empty = $('[data-testid="no-results"]');
+    var category = $('[data-testid="category"]');
 
     function matches(p, q) {
-      if (!q) return true;
+      if (!q || bug('filter-bug')) return true;
       return bug('search-bug') ? p.name.indexOf(q) >= 0 : p.name.toLowerCase().indexOf(q.toLowerCase()) >= 0;
     }
     function render() {
       var q = input.value.trim();
-      var shown = products.filter(function (p) { return matches(p, q); });
+      var cat = category.value;
+      var shown = products.filter(function (p) { return matches(p, q) && (!cat || p.category === cat); });
+      if (cat && bug('category-bug')) shown = shown.slice(0, -1);
       list.innerHTML = '';
       shown.forEach(function (p) {
         var card = document.createElement('article');
         card.className = 'product-card';
         card.setAttribute('data-testid', 'product-card');
-        card.innerHTML = '<div class="p-icon" aria-hidden="true"></div><h3></h3><p class="price"></p><button type="button">Add to cart</button>';
+        card.innerHTML = '<div class="p-icon" aria-hidden="true"></div><h3 data-testid="product-name"></h3><p class="price"></p><button type="button">Add to cart</button>';
         const pi = card.querySelector('.p-icon');
         pi.style.setProperty('--c', p.color || '#ff5c8a');
         pi.innerHTML = `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${(window.SHOP_ICONS || {})[p.icon] || ''}</svg>`;
         card.querySelector('h3').textContent = p.name;
-        card.querySelector('.price').textContent = money(p.price);
+        card.querySelector('.price').textContent = money(bug('price-bug') ? Math.floor(p.price) : p.price);
         card.querySelector('button').setAttribute('aria-label', 'Add ' + p.name + ' to cart');
         card.querySelector('button').addEventListener('click', function () {
           var cart = getCart();
@@ -78,10 +82,11 @@
         });
         list.appendChild(card);
       });
-      empty.hidden = shown.length > 0;
+      empty.hidden = shown.length > 0 || bug('empty-state-bug');
     }
     input.addEventListener('input', render);
-    $('[data-testid="clear-cart"]').addEventListener('click', function () { saveCart([]); });
+    category.addEventListener('change', render);
+    $('[data-testid="clear-cart"]').addEventListener('click', function () { saveCart(bug('clear-cart-bug') ? getCart().slice(1) : []); });
 
     fetch('/api/products', { headers: { 'x-qaforge-variant': VARIANT } })
       .then(function (r) { return r.json(); })
@@ -105,7 +110,7 @@
       err.hidden = true;
       var username = $('#username').value.trim();
       var password = $('#password').value;
-      if (!username || !password) {
+      if ((!username || !password) && !bug('required-bug')) {
         err.textContent = 'Username and password are required.';
         err.hidden = false;
         return;
@@ -120,7 +125,7 @@
       }).then(function (data) {
         localStorage.setItem('qaf_user', data.user.username);
         form.hidden = true;
-        welcome.textContent = 'Welcome back, ' + data.user.username + '!';
+        welcome.textContent = 'Welcome back, ' + (bug('welcome-bug') ? 'guest' : data.user.username) + '!';
         welcome.hidden = false;
         renderUser();
       }).catch(function () {
@@ -139,7 +144,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       err.hidden = true;
-      var name = $('#fullname').value.trim();
+      var name = bug('whitespace-bug') ? $('#fullname').value : $('#fullname').value.trim();
       var email = $('#email').value.trim();
       var address = $('#address').value.trim();
       if (!bug('validation-bug')) {
@@ -148,7 +153,7 @@
           err.hidden = false;
           return;
         }
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        if (!bug('email-bug') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
           err.textContent = 'Please enter a valid email address.';
           err.hidden = false;
           return;
@@ -163,11 +168,12 @@
         done.textContent = 'Thank you, ' + (name || 'customer') + '! Your order number is ' +
           (bug('checkout-bug') ? 'undefined' : number) + '.';
         done.hidden = false;
-        saveCart([]);
+        if (!bug('cart-kept-bug')) saveCart([]);
       }, 1200);
     });
   }
 
+  if (bug('nav-bug')) $all('[data-testid="nav-login"]').forEach(function (a) { a.setAttribute('href', '/checkout.html'); });
   renderCart();
   renderUser();
   var page = document.body.getAttribute('data-page');

@@ -14,13 +14,17 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { setLogger, rmrf } = require('../main/lib/util');
-const { Stores } = require('../main/lib/stores');
-const { ServiceManager } = require('../main/services/manager');
-const { Runner } = require('../main/runner');
-const content = require('../content');
+const arg = (name) => { const a = process.argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3).split(',') : null; };
+// --app=<dir>: test a packaged app (e.g. dist/win-unpacked/resources/app) instead of
+// the source tree, so files dropped by the installer build are caught too.
+const APP = arg('app') ? path.resolve(arg('app')[0]) : path.join(__dirname, '..');
+const RESOURCES = arg('app') ? path.dirname(APP) : path.join(__dirname, '..', 'vendor');
+const { setLogger, rmrf } = require(path.join(APP, 'main/lib/util'));
+const { Stores } = require(path.join(APP, 'main/lib/stores'));
+const { ServiceManager } = require(path.join(APP, 'main/services/manager'));
+const { Runner } = require(path.join(APP, 'main/runner'));
+const content = require(path.join(APP, 'content'));
 
-const arg = (name) => { const a = process.argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.split('=')[1].split(',') : null; };
 const only = arg('only');
 const skip = arg('skip') || [];
 /**
@@ -46,7 +50,7 @@ async function main() {
   const dataRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'qaforge-selftest-'));
   const stores = new Stores(dataRoot);
   stores.saveConfig({ setupComplete: true, languages: ['python', 'javascript', 'typescript'] });
-  const services = new ServiceManager({ stores, dataRoot, resourcesPath: path.join(__dirname, '..', 'vendor'), appRoot: path.join(__dirname, '..') });
+  const services = new ServiceManager({ stores, dataRoot, resourcesPath: RESOURCES, appRoot: APP });
   services.on('log', (e) => { if (process.argv.includes('--verbose')) console.log(`  [${e.step}] ${e.line}`); });
   const runner = new Runner({
     python: services.python, postgres: services.postgres, mongo: services.mongo,
@@ -55,13 +59,17 @@ async function main() {
 
   console.log(`Starting services in ${dataRoot} …`);
   const needs = (id) => (!only || only.includes(id)) && !skip.includes(id);
-  if (!needs('sql')) stores.saveConfig({ postgres: { mode: 'skip' } });
-  if (!needs('mongodb')) stores.saveConfig({ mongo: { mode: 'skip' } });
+  // Projects use both databases, so selecting a project also starts PostgreSQL and MongoDB.
+  // Start a database when any selected track or project has exercises of its kind.
+  const selectedKinds = new Set(content.all.filter((t) => needs(t.id)).flatMap((t) => t.exercises.map((e) => e.kind)));
+  const needsDb = (id) => needs(id) || selectedKinds.has(id === 'sql' ? 'sql' : 'mongo');
+  if (!needsDb('sql')) stores.saveConfig({ postgres: { mode: 'skip' } });
+  if (!needsDb('mongodb')) stores.saveConfig({ mongo: { mode: 'skip' } });
   // CI runners are elevated, and PostgreSQL refuses to run as an administrator:
   // there we point the SQL track at the runner's pre-installed server instead.
   // Use the exact interpreter CI installed Playwright into (runners have several Pythons).
   if (process.env.QAF_PYTHON) stores.saveConfig({ python: { path: process.env.QAF_PYTHON } });
-  if (process.env.QAF_PG_URL && needs('sql')) stores.saveConfig({ postgres: { mode: 'external', externalUrl: process.env.QAF_PG_URL } });
+  if (process.env.QAF_PG_URL && needsDb('sql')) stores.saveConfig({ postgres: { mode: 'external', externalUrl: process.env.QAF_PG_URL } });
   await services.startAll();
   const serviceLines = services.list().map((s) => `${s.state === 'ready' ? '✓' : '·'} ${s.label}: ${s.state} ${s.detail || ''}`);
   serviceLines.forEach((l) => console.log(`  ${l}`));
@@ -70,7 +78,7 @@ async function main() {
   const failures = [];
   let passed = 0;
   let skipped = 0;
-  for (const t of content.tracks) {
+  for (const t of content.all) {
     if (!needs(t.id)) continue;
     console.log(`\n▶ ${t.title}`);
     const svc = { sql: 'postgres', mongodb: 'mongo', playwright: 'browser' }[t.id];
@@ -89,7 +97,7 @@ async function main() {
         const r = await runner.run({ ex, lang, code: sol[lang] });
         const ok = r.status === 'pass';
         let extra = '';
-        if (ok && ex.kind === 'implement') {
+        if (ok && (ex.kind === 'implement' || ex.kind === 'quiz')) {
           // eslint-disable-next-line no-await-in-loop
           const s = await runner.run({ ex, lang, code: ex.starter[lang] });
           if (s.status === 'pass') { failures.push(`${t.id}/${ex.id} [${lang}]: starter code already passes`); extra = ' (but starter passes!)'; }

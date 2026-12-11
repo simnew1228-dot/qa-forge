@@ -363,6 +363,18 @@ async function runSuite(suite, before, after, prefix, testFile, skipAll) {
   if (!skip) for (const h of suite.afterAll) { try { await timeout(h({}), TEST_TIMEOUT, 'afterAll'); } catch { /* reported via tests */ } }
 }
 
+/**
+ * Folder with TypeScript's built-in lib*.d.ts. electron-builder strips .d.ts files
+ * from node_modules, so the installer ships a copy in resources/typescript-lib.
+ */
+function typeScriptLibDir(ts) {
+  const candidates = [
+    path.dirname(ts.getDefaultLibFilePath({})),
+    path.join(__dirname, '..', '..', 'typescript-lib'),
+  ];
+  return candidates.find((d) => fs.existsSync(path.join(d, 'lib.es2022.d.ts'))) || candidates[0];
+}
+
 function compileTypeScript(testFile) {
   const ts = require('typescript');
   const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts'));
@@ -374,7 +386,11 @@ function compileTypeScript(testFile) {
       noUnusedLocals: false, noImplicitAny: true,
     };
     const roots = files.map((f) => path.join(DIR, f)).concat(path.join(__dirname, 'qaforge-globals.d.ts'));
-    const program = ts.createProgram(roots, options);
+    const host = ts.createCompilerHost(options);
+    const libDir = typeScriptLibDir(ts);
+    host.getDefaultLibLocation = () => libDir;
+    host.getDefaultLibFileName = (o) => path.join(libDir, ts.getDefaultLibFileName(o));
+    const program = ts.createProgram(roots, options, host);
     const diags = ts.getPreEmitDiagnostics(program).filter((d) => d.category === ts.DiagnosticCategory.Error);
     if (diags.length) {
       return diags.slice(0, 15).map((d) => {

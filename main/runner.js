@@ -1,4 +1,5 @@
 'use strict';
+const { gradeQuiz } = require('../content/quiz');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -107,6 +108,7 @@ class Runner {
         case 'playwright': result = await this.runPlaywright(ex, lang, code); break;
         case 'sql': result = await this.runSql(ex, code); break;
         case 'mongo': result = await this.runMongo(ex, code); break;
+        case 'quiz': result = gradeQuiz(ex, code); break;
         default: throw new Error(`Unknown exercise kind ${ex.kind}`);
       }
     } catch (err) {
@@ -198,7 +200,7 @@ class Runner {
     phases.push({ title: `Broken shops detected: ${caught} of ${rows.length}`, status: caught === rows.length ? 'pass' : 'fail', tests: rows, kind: 'mutants' });
     return {
       status: caught === rows.length ? 'pass' : 'fail',
-      headline: caught === rows.length ? 'Your tests pass on the real shop and catch every broken version!' : `Your tests caught ${caught} of ${rows.length} broken shop versions`,
+      headline: caught === rows.length ? 'Your tests pass on the real app and catch every broken version!' : `Your tests caught ${caught} of ${rows.length} broken versions of the app`,
       phases, output: base.output,
     };
   }
@@ -228,7 +230,7 @@ class Runner {
     if (!this.mongo.isRunning()) {
       return { status: 'error', headline: 'MongoDB is not running', needsSetup: 'mongo', phases: [], fatal: 'Start MongoDB in Settings → Environment (or finish the setup wizard), then run again.' };
     }
-    const r = await this.mongoHarness({ mode: 'grade', uri: this.mongo.uri(), code, solution: ex.solution, check: ex.check, ordered: !!ex.ordered, seed: seed.mongo });
+    const r = await this.mongoHarness({ mode: 'grade', uri: this.mongo.uri(), code, solution: ex.solution, check: ex.check, ordered: !!ex.ordered, seed: ex.seedMongo || seed.mongo });
     if (r.error) return { status: 'error', headline: 'Your code threw an error', phases: [{ title: 'Run', status: 'error', tests: [], fatal: r.error }], output: r.output };
     const status = r.pass ? 'pass' : 'fail';
     return {

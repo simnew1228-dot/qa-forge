@@ -52,6 +52,17 @@ jobs:
       - name: Build installer (not published)
         run: npx electron-builder --win --x64 --publish never
 
+      # Run the exercises again inside the packaged app, the way users run them:
+      # catches files the installer build leaves out (e.g. TypeScript's lib files).
+      - name: Self test the packaged app
+        shell: pwsh
+        run: |
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          & "dist/win-unpacked/QA Forge.exe" scripts/selftest.js --app=dist/win-unpacked/resources/app --only=typescript,javascript,python
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        env:
+          QAF_PYTHON: ${{ steps.setup-py.outputs.python-path }}
+
       - uses: actions/upload-artifact@v5
         with:
           name: installer-preview

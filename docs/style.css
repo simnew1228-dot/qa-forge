@@ -156,3 +156,4 @@ kbd { background: #fff; border: 1px solid var(--line); color: var(--ink); box-sh
   .v-card { grid-template-columns: 1fr; } .v-actions { grid-row: auto; flex-direction: row; flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+.track .t-ic { width: 48px; height: 48px; border-radius: 15px; margin: 0; color: #fff; } .track .t-ic svg { width: 24px; height: 24px; }

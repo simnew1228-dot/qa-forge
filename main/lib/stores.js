@@ -11,7 +11,7 @@ const CONFIG_DEFAULTS = {
   browser: { channel: 'msedge', headed: false, slowMo: 300 },
   python: { path: '' },
   updates: { autoCheck: true },
-  ui: { lastRoute: '' },
+  ui: { lastRoute: '', unlockAll: false },
 };
 
 const PROGRESS_DEFAULTS = {

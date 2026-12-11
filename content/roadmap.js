@@ -270,3 +270,39 @@ and questions about flaky tests and the test pyramid. Practise explaining *why* 
     }),
   ],
 };
+
+// Practice links into the QA-skills tracks, kept here so the topic texts above stay readable.
+const F = (id) => P('fundamentals', id);
+const Q = (id) => P('qa-practice', id);
+const RS = (id) => P('reading-specs', id);
+const MORE_PRACTICE = {
+  intro: [F('what-is-testing')], 'qa-qc-testing': [F('what-is-testing')], defects: [F('error-defect-failure')],
+  'why-testing': [F('what-is-testing')], 'seven-principles': [F('seven-principles')],
+  sdlc: [F('sdlc-stlc')], waterfall: [F('sdlc-stlc')], agile: [F('agile-testing')], stlc: [F('sdlc-stlc')], 'shift-left': [F('agile-testing')],
+  'test-levels': [F('test-levels')], levels: [F('test-levels')], pyramid: [F('test-levels')],
+  'functional-nonfunctional': [F('test-types')], 'regression-smoke': [F('test-types')],
+  equivalence: [F('ep-bva')], bva: [F('ep-bva')], 'decision-tables': [F('combinations')],
+  'state-transition': [F('state-transitions')], exploratory: [F('exploratory-testing')],
+  'test-docs': [F('test-cases')], 'test-plan': [F('test-management')], 'test-case': [F('test-cases')],
+  'bug-report': [F('bug-reports')], traceability: [F('test-management')],
+  git: [Q('git-and-command-line')],
+  'web-api': [Q('how-the-web-works')], http: [Q('http-status-codes'), Q('status-checker')], rest: [Q('json-rest-devtools'), Q('api-test-design'), Q('check-api-response')],
+  devtools: [Q('json-rest-devtools')], 'html-css': [Q('contrast-checker')],
+  flaky: [Q('ci-and-flaky-tests')],
+  cicd: [Q('ci-and-flaky-tests')], 'github-actions': [Q('ci-and-flaky-tests')], reports: [Q('ci-and-flaky-tests')],
+  docker: [Q('docker-and-devices')], 'test-data': [Q('test-data-management')],
+  'non-functional': [Q('latency-percentiles')], performance: [Q('latency-percentiles')], accessibility: [Q('contrast-checker')],
+  security: [Q('cookies-sessions-auth'), Q('xss-escaping')], usability: [Q('docker-and-devices')],
+  'test-docs': [F('test-cases'), RS('reading-method')], 'test-case': [F('test-cases'), RS('stories-acceptance')],
+  'test-plan': [F('test-management'), RS('brd-vs-fsd')], traceability: [F('test-management'), RS('spec-pack-capstone')],
+  'test-data': [Q('test-data-management'), RS('test-data-rules')], security: [Q('cookies-sessions-auth'), Q('xss-escaping'), RS('security-standards')],
+  rest: [Q('json-rest-devtools'), Q('api-test-design'), Q('check-api-response'), RS('api-contracts')], 'db-testing': [RS('ledger-balance')],
+  'nosql-integrity': [RS('aml-alerts')], 'decision-tables': [F('combinations'), RS('fee-calculator')],
+  portfolio: [P('web-shop', 'read-the-docs'), P('mobile-bank', 'plan-read-docs'), P('gov-image-api', 'read-the-spec'), P('hotel-booking', 'read-the-documents'), P('clinic-data', 'plan-reading')],
+  career: [Q('qa-interview')], istqb: [F('mock-exam')], interview: [Q('qa-interview')], 'soft-skills': [F('bug-reports')],
+};
+for (const n of module.exports.nodes) {
+  for (const x of [n, ...(n.left || []), ...(n.right || [])]) {
+    for (const p of MORE_PRACTICE[x.id] || []) if (!x.practice.some((q) => q.track === p.track && q.exercise === p.exercise)) x.practice.push(p);
+  }
+}

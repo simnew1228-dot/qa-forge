@@ -8,6 +8,8 @@
     [/^#\/tracks$/, 'tracks', () => ({})],
     [/^#\/tracks\/([\w-]+)(?:\/(overview|concepts|exercises))?$/, 'track', (m) => ({ id: m[1], tab: m[2] || 'overview' })],
     [/^#\/tracks\/([\w-]+)\/exercises\/([\w-]+)$/, 'exercise', (m) => ({ track: m[1], exercise: m[2] })],
+    [/^#\/projects$/, 'projects', () => ({})],
+    [/^#\/projects\/([\w-]+)(?:\/(journey|brief|docs|plan|cases|bugs|report))?$/, 'project', (m) => ({ id: m[1], tab: m[2] || 'journey' })],
     [/^#\/playground(?:\/(sql|mongo|shop))?$/, 'playground', (m) => ({ tab: m[1] || 'sql' })],
     [/^#\/settings$/, 'settings', () => ({})],
     [/^#\/setup(?:\/([\w-]+))?$/, 'setup', (m) => ({ step: m[1] })],
@@ -17,7 +19,8 @@
   let renderSeq = 0;
 
   function navKey(view) {
-    return { exercise: 'tracks', track: 'tracks' }[view] || view;
+    if (view === 'exercise' && /^#\/tracks\/(web-shop|mobile-bank|gov-image-api|hotel-booking|clinic-data)\//.test(location.hash)) return 'projects';
+    return { exercise: 'tracks', track: 'tracks', project: 'projects' }[view] || view;
   }
 
   async function route() {

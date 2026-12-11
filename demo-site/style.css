@@ -15,6 +15,11 @@ h1 { font-size: 36px; margin: 0 0 6px; }
 .lead, .hint, .muted { color: var(--muted); }
 .search input, form input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 15px; background: #fff; }
 .search input:focus, form input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px #ff5c8a33; }
+.filters { display: flex; gap: 12px; align-items: center; }
+.filters .search { flex: 1; }
+.category { display: flex; align-items: center; gap: 8px; }
+.category select { padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 15px; background: #fff; color: var(--ink); }
+.category select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px #ff5c8a33; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-top: 20px; }
 .product-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
 .product-card h3 { margin: 4px 0 0; font-size: 16px; }

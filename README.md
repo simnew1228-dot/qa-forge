@@ -4,16 +4,31 @@
 
 **A free Windows desktop app that takes you from complete beginner to job-ready QA engineer.**
 
-It combines a *roadmap* (what to learn, in what order, with free resources) with *hands-on tracks* (exercises checked by real tests), and everything runs locally on your PC:
+It combines a *roadmap* (what to learn, in what order, with free resources) with *hands-on tracks* (135 exercises from Beginner to Advanced that unlock one by one, each checked by real tests) and *real-world projects* (5 products you test end to end), and everything runs locally on your PC:
 
 | Track | What you practise |
 |---|---|
+| Testing Fundamentals | QA basics, SDLC/STLC, test design techniques, bug reports, an ISTQB-style mock exam |
+| Reading Specs Like a QA | Read BRDs, user stories, wireframes, API contracts, data dictionaries, compliance and security rules, restate them in plain words, turn them into tests |
 | Python for QA | Python basics, then pytest-style tests graded by **mutation testing** |
 | JavaScript for QA | JS basics, async, Jest-style tests |
 | TypeScript for QA | Types for testers, typed test code |
 | SQL with PostgreSQL | Real PostgreSQL 17 built in: SELECT → JOIN → data-quality checks |
 | NoSQL with MongoDB | Real MongoDB 7 built in: find, operators, aggregation |
 | Playwright | UI & API automation (JS / TS / Python) against a built-in demo shop with hidden bugs |
+| QA in the Real World | HTTP and APIs, auth and security, CI and flaky tests, performance, accessibility, interview practice |
+
+### Projects
+
+Five guided projects follow the real QA workflow, **Plan → Design → Execute → Report**. You read the product's source documents, build a test plan, design test cases, run them against the app and both databases (PostgreSQL and MongoDB), log the bugs you find and write the summary report, and the project page draws it all as you go.
+
+| Project | Type | What you test |
+|---|---|---|
+| ShopEasy | Web UI | The built-in shop: login, cart and checkout with Playwright, order and review data |
+| PocketBank | Mobile UI | A banking app: devices and OS coverage, fees with banker's rounding, ledgers, sessions, crash logs |
+| GovImage | API service | A government photo API: validation, roles and permissions, privacy masking, audit trail |
+| StayWell | Web + API | Hotel booking: life cycle states, dates and time zones, refunds, double bookings |
+| CareClinic | Data & backend | A patient-record migration from PostgreSQL to MongoDB: reconciliation and data quality |
 
 ## Install
 

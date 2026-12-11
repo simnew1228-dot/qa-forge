@@ -21,11 +21,22 @@
   <main class="layout">
     <section>
       <h1 id="title">QA Swag Shop</h1>
-      <p class="lead">Merch for people who break things on purpose.</p>
-      <label class="search">
-        <span class="sr-only">Search products</span>
-        <input type="search" placeholder="Search products" data-testid="search" aria-label="Search products">
-      </label>
+      <p class="lead" data-testid="tagline">Merch for people who break things on purpose.</p>
+      <div class="filters">
+        <label class="search">
+          <span class="sr-only">Search products</span>
+          <input type="search" placeholder="Search products" data-testid="search" aria-label="Search products">
+        </label>
+        <div class="category">
+          <label for="category">Category</label>
+          <select id="category" data-testid="category">
+            <option value="">All</option>
+            <option value="debugging">Debugging</option>
+            <option value="office">Office</option>
+            <option value="hardware">Hardware</option>
+          </select>
+        </div>
+      </div>
       <p class="loading" data-testid="loading">Loading products…</p>
       <div class="grid" data-testid="product-list" aria-live="polite"></div>
       <p class="empty" data-testid="no-results" hidden>No products match your search.</p>

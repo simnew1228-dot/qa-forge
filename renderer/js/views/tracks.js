@@ -4,6 +4,7 @@
 
   const GROUPS = {
     all: () => true,
+    'qa skills': (t) => ['fundamentals', 'reading-specs', 'qa-practice'].includes(t.id),
     languages: (t) => ['python', 'javascript', 'typescript'].includes(t.id),
     databases: (t) => ['sql', 'mongodb'].includes(t.id),
     automation: (t) => t.id === 'playwright',
@@ -18,16 +19,17 @@
     const joined = App.progress.joined.includes(t.id);
     const p = App.trackProgress(t.id);
     const d = t.difficulty;
+    const start = !joined && (App.config.languages || [])[0] === t.id;
     return `<a class="track-card" href="#/tracks/${t.id}" style="--accent:${t.color}">
       <div class="tc-top">${logo(t.logo, 56)}
         <div class="tc-title"><h3>${esc(t.title)}</h3>
-        ${joined ? `<span class="chip joined">${icon('check', 12)} Joined</span>` : '<span class="chip">Free</span>'}</div>
+        ${joined ? `<span class="chip joined">${icon('check', 12)} Joined</span>` : start ? `<span class="chip start">${icon('star', 12)} Start here</span>` : ''}</div>
       </div>
       <p>${esc(t.blurb)}</p>
       <div class="tc-meta">
         <span>${icon('list-checks', 15)} ${t.exerciseCount} exercises</span>
         <span>${icon('lightbulb', 15)} ${t.conceptCount} concepts</span>
-        <span class="diff-bars" title="${d.easy} easy, ${d.medium} medium, ${d.hard} hard"><i class="e" style="flex:${d.easy || 0.01}"></i><i class="m" style="flex:${d.medium || 0.01}"></i><i class="h" style="flex:${d.hard || 0.01}"></i></span>
+        <span class="diff-bars" title="${d.easy} Beginner, ${d.medium} Intermediate, ${d.hard} Advanced"><i class="e" style="flex:${d.easy || 0.01}"></i><i class="m" style="flex:${d.medium || 0.01}"></i><i class="h" style="flex:${d.hard || 0.01}"></i></span>
       </div>
       ${joined ? `<div class="tc-progress"><div class="progress thin"><span style="width:${p.pct}%"></span></div><small>${p.done}/${p.total} completed</small></div>` : ''}
     </a>`;
@@ -40,7 +42,7 @@
       let query = '';
       el.innerHTML = `<div class="container">
         <header class="page-head">
-          <div><h1>${badge('library', 'purple', 24)} Tracks</h1><p class="muted">Hands-on learning paths. Every exercise is checked by real tests on your machine.</p></div>
+          <div><h1>${badge('library', 'purple', 24)} Tracks</h1><p class="muted">Hands-on learning paths from Beginner to Advanced. Exercises unlock one by one, and every one is checked by real tests on your machine.</p></div>
         </header>
         <div class="toolbar">
           <label class="search-box">${icon('search', 16)}<input id="track-q" placeholder="Search tracks…"></label>
@@ -63,16 +65,39 @@
     },
   };
 
-  function exerciseRow(track, e) {
+  function exerciseRow(track, e, n, nextId) {
     const st = App.exState(track.id, e.id);
+    const lock = App.lockInfo(track.id, track.exercises, e.id);
     const stIcon = st === 'completed' ? `<span class="ex-st done">${icon('circle-check', 22)}</span>`
-      : st === 'started' ? `<span class="ex-st started">${icon('circle-dot', 22)}</span>` : `<span class="ex-st">${icon('circle', 22)}</span>`;
-    return `<a class="ex-row" href="#/tracks/${track.id}/exercises/${e.id}">
-      ${stIcon}
-      <div class="ex-main"><h4>${esc(e.title)}</h4><p>${esc(e.blurb)}</p></div>
-      <div class="ex-tags">${kindChip(e.kind)}${diffChip(e.difficulty)}</div>
-      ${icon('chevron-right', 18, 'muted')}
-    </a>`;
+      : lock.locked ? `<span class="ex-st locked">${icon('lock', 20)}</span>`
+        : st === 'started' ? `<span class="ex-st started">${icon('circle-dot', 22)}</span>` : `<span class="ex-st">${icon('circle', 22)}</span>`;
+    const isNext = e.id === nextId && st !== 'completed' && !lock.locked;
+    const inner = `${stIcon}<span class="ex-num">${n}</span>
+      <div class="ex-main"><h4>${esc(e.title)} ${isNext ? `<span class="chip up-next">${icon('play', 11)} Up next</span>` : ''}</h4>
+        <p>${lock.locked ? `Finish “${esc(lock.blocker.title)}” to unlock.` : esc(e.blurb)}</p></div>
+      <div class="ex-tags">${kindChip(e.kind)}</div>
+      ${icon(lock.locked ? 'lock' : 'chevron-right', 18, 'muted')}`;
+    return lock.locked
+      ? `<div class="ex-row locked" data-locked="${esc(lock.blocker.id)}" title="Locked">${inner}</div>`
+      : `<a class="ex-row ${isNext ? 'next' : ''}" href="#/tracks/${track.id}/exercises/${e.id}">${inner}</a>`;
+  }
+
+  /** Exercises grouped Beginner → Intermediate → Advanced, numbered in unlock order. */
+  function levelSections(track) {
+    const nextId = App.nextExercise(track.id, track.exercises).id;
+    let n = 0;
+    return LEVELS.map((lv) => {
+      const list = track.exercises.filter((e) => e.difficulty === lv.id);
+      if (!list.length) return '';
+      const done = list.filter((e) => App.exState(track.id, e.id) === 'completed').length;
+      const firstLock = App.lockInfo(track.id, track.exercises, list[0].id);
+      const rows = list.map((e) => { n += 1; return exerciseRow(track, e, n, nextId); }).join('');
+      return `<section class="level-block ${firstLock.locked ? 'is-locked' : ''}">
+        <header class="level-head">${badge(firstLock.locked ? 'lock' : lv.icon, firstLock.locked ? 'purple' : lv.tone, 18)}
+          <div><h3>${lv.name} ${firstLock.locked ? '<small>Locked</small>' : ''}</h3><p>${lv.text}</p></div>
+          <span class="level-count">${done}/${list.length} done</span></header>
+        <div class="ex-list card">${rows}</div></section>`;
+    }).join('');
   }
 
   Views.track = {
@@ -81,7 +106,7 @@
       const t = await App.api('content:track', id);
       const p = App.trackProgress(id);
       const joined = App.progress.joined.includes(id);
-      const next = t.exercises.find((e) => App.exState(id, e.id) !== 'completed') || t.exercises[0];
+      const next = App.nextExercise(id, t.exercises);
       const byConcept = (cid) => t.exercises.filter((e) => e.concept === cid);
 
       const overview = `<div class="track-overview">
@@ -97,11 +122,13 @@
         return `<div class="concept-node ${pct === 100 ? 'complete' : ''}">
           <div class="cn-ring">${ring(pct, 64)}<span class="cn-num">${i + 1}</span></div>
           <div class="cn-body"><h4>${esc(c.title)}</h4><p>${esc(c.blurb)}</p>
-            <div class="cn-ex">${exs.map((e) => `<a href="#/tracks/${id}/exercises/${e.id}" class="mini-ex ${App.exState(id, e.id)}">${App.exState(id, e.id) === 'completed' ? icon('check', 12) : ''}${esc(e.title)}</a>`).join('')}</div>
+            <div class="cn-ex">${exs.map((e) => (App.lockInfo(id, t.exercises, e.id).locked
+              ? `<span class="mini-ex locked" data-locked="${esc(App.lockInfo(id, t.exercises, e.id).blocker.id)}">${icon('lock', 12)}${esc(e.title)}</span>`
+              : `<a href="#/tracks/${id}/exercises/${e.id}" class="mini-ex ${App.exState(id, e.id)}">${App.exState(id, e.id) === 'completed' ? icon('check', 12) : ''}${esc(e.title)}</a>`)).join('')}</div>
           </div></div>`;
       }).join('<div class="cn-link"></div>')}</div>`;
 
-      const exercises = `<div class="ex-list card">${t.exercises.map((e) => exerciseRow(t, e)).join('')}</div>`;
+      const exercises = `<div class="levels">${levelSections(t)}</div>`;
 
       el.innerHTML = `<div class="track-hero" style="--accent:${t.color}">
         <div class="container th-inner">
@@ -122,6 +149,12 @@
       </div>
       <div class="container track-body">${tab === 'concepts' ? concepts : tab === 'exercises' ? exercises : overview}</div>`;
       highlightBlocks(el);
+      el.addEventListener('click', (e) => {
+        const l = e.target.closest('[data-locked]');
+        if (!l) return;
+        const b = t.exercises.find((x) => x.id === l.dataset.locked);
+        toast(`Locked. Finish “${b ? b.title : 'the previous exercise'}” first.`, 'info');
+      });
       const jb = $('#join-btn', el);
       if (jb) jb.addEventListener('click', async () => { App.progress = await App.api('progress:join', id); toast(`Joined ${t.title}. Have fun!`, 'success');
         const target = `#/tracks/${id}/exercises`;

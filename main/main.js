@@ -179,6 +179,12 @@ function registerIpc() {
 
   handle('content:roadmap', () => content.roadmap);
   handle('content:tracks', () => content.tracks.map(content.trackSummary));
+  handle('content:projects', () => ({ stages: content.STAGES, projects: content.projects.map(content.projectSummary) }));
+  handle('content:project', (id) => {
+    const p = content.projects.find((x) => x.id === id);
+    if (!p) throw new Error(`Unknown project ${id}`);
+    return content.projectDetail(p);
+  });
   handle('content:track', (id) => {
     const t = content.getTrack(id);
     if (!t) throw new Error(`Unknown track ${id}`);
@@ -204,7 +210,9 @@ function registerIpc() {
     const result = await runner.run({ ex, lang, code });
     stores.recordAttempt(exerciseKey(track, exercise), lang, code, result.status === 'pass');
     if (result.status === 'pass') {
-      result.solution = content.publicExercise(content.getTrack(track), ex, { revealSolution: true }).solution;
+      const pub = content.publicExercise(content.getTrack(track), ex, { revealSolution: true });
+      result.solution = pub.solution;
+      if (pub.review) result.review = pub.review;
     }
     return result;
   });

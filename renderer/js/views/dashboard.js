@@ -23,24 +23,30 @@
       await App.refreshProgress();
       const name = App.config.learnerName;
       const totalEx = App.tracks.reduce((n, t) => n + t.exerciseCount, 0);
-      const solved = Object.values(App.progress.exercises).filter((e) => e.status === 'completed').length;
+      const trackIds = new Set(App.tracks.map((t) => t.id));
+      const solved = Object.entries(App.progress.exercises).filter(([k, e]) => e.status === 'completed' && trackIds.has(k.split('/')[0])).length;
+      const { projects } = await App.api('content:projects');
+      const projDone = (p) => Object.entries(App.progress.exercises).filter(([k, e]) => e.status === 'completed' && k.startsWith(`${p.id}/`)).length;
       const rm = App.roadmapCounts();
       const streak = App.streak();
       const joined = App.tracks.filter((t) => App.progress.joined.includes(t.id));
       const last = App.progress.last;
       let lastEx = null;
       if (last) { try { lastEx = await App.api('content:exercise', { track: last.track, exercise: last.exercise }); } catch { lastEx = null; } }
+      const returning = solved > 0 || !!lastEx;
+      const startTrack = App.tracks.find((t) => t.id === ((App.config.languages || [])[0] || 'python'));
       const nextNode = App.roadmap.nodes.find((n) => App.progress.roadmap[n.id] !== 'done' && App.progress.roadmap[n.id] !== 'skip');
 
       el.innerHTML = `<div class="container dash">
         <section class="hero-card">
           <div class="hero-text">
             <span class="eyebrow">${icon('sparkles', 15)} Your QA journey</span>
-            <h1>${name ? `Welcome back, ${esc(name)}!` : 'Welcome to QA Forge!'}</h1>
-            <p>Follow the roadmap, practise in hands-on tracks, and become a job-ready QA engineer, one passing test at a time.</p>
+            <h1>${returning ? `Welcome back${name ? `, ${esc(name)}` : ''}!` : `Welcome${name ? `, ${esc(name)}` : ' to QA Forge'}!`}</h1>
+            <p>${returning ? 'Pick up where you left off. Every passing test is one step closer to a job-ready QA engineer.'
+              : `New here? Press <b>Start your first lesson</b>. It opens a short Beginner exercise in ${esc(startTrack ? startTrack.title : 'Python')}; the next one unlocks when you finish it.`}</p>
             <div class="hero-actions">
-              ${lastEx ? `<a class="btn btn-light" href="#/tracks/${lastEx.trackId}/exercises/${lastEx.id}">${icon('play', 16)} Continue: ${esc(lastEx.title)}</a>` : `<a class="btn btn-light" href="#/tracks">${icon('rocket', 16)} Pick your first track</a>`}
-              <a class="btn btn-outline-light" href="#/roadmap">${icon('map', 16)} Open the roadmap</a>
+              ${lastEx ? `<a class="btn btn-light" href="#/tracks/${lastEx.trackId}/exercises/${lastEx.id}">${icon('play', 16)} Continue: ${esc(lastEx.title)}</a>` : `<button class="btn btn-light" id="first-lesson">${icon('rocket', 16)} Start your first lesson</button>`}
+              <a class="btn btn-outline-light" href="#/roadmap">${icon('map', 16)} See the learning roadmap</a>
             </div>
           </div>
           <div class="hero-stats">
@@ -56,6 +62,11 @@
               <div class="card-head"><h3>${badge('library', 'purple')} Your tracks</h3><a class="link" href="#/tracks">All tracks</a></div>
               ${joined.length ? `<div class="track-tiles">${joined.map(trackCard).join('')}</div>`
                 : `<div class="empty">${icon('graduation-cap', 34)}<p>You haven't started a track yet.</p><a class="btn btn-primary" href="#/tracks">Browse tracks</a></div>`}
+            </section>
+            <section class="card">
+              <div class="card-head"><h3>${badge('briefcase', 'pink')} Real-world projects</h3><a class="link" href="#/projects">All projects</a></div>
+              <p class="muted small">Plan, design, execute and report on a realistic product, using PostgreSQL and MongoDB along the way.</p>
+              <div class="proj-mini">${projects.map((p) => { const d = projDone(p); return `<a href="#/projects/${p.id}" class="proj-mini-item">${logo(p.logo, 34)}<div><b>${esc(p.product.name)}</b><small>${esc(p.kindLabel)} · ${d ? `${d}/${p.exerciseCount} steps` : esc(p.level)}</small></div></a>`; }).join('')}</div>
             </section>
             <section class="card">
               <div class="card-head"><h3>${badge('map', 'yellow')} Next on your roadmap</h3><a class="link" href="#/roadmap">Full roadmap</a></div>
@@ -87,6 +98,8 @@
         'Flaky tests destroy trust. Fix the root cause instead of adding retries.',
       ];
       $('#tip', el).textContent = tips[new Date().getDate() % tips.length];
+      const fl = $('#first-lesson', el);
+      if (fl) fl.addEventListener('click', async () => { location.hash = await App.firstLessonHash(); });
       return App.subscribe((what) => { if (what === 'services') { const s = $('#env-card-slot', el); if (s) s.innerHTML = envCard(); } });
     },
   };
